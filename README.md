@@ -12,14 +12,16 @@ locally with a bundled llama.cpp server. No Python, Ollama, or cloud API.
 
 The app is fully offline after the model download.
 
-## What gets installed
+## Where files are stored
 
 | Thing | Location |
 |---|---|
 | The app | `NSrenFW.exe` (wherever you put it) |
-| AI model | `%LOCALAPPDATA%\NSrenFW\models` (~5.2 GB) |
+| AI model (two GGUF files, ~5.2 GB) | `%LOCALAPPDATA%\NSrenFW\models` |
+| Partial downloads | Same model folder, as `.part` files (resumed on retry) |
 | Settings | `%APPDATA%\NSrenFW\config.json` |
-| Logs | `%LOCALAPPDATA%\NSrenFW\logs` |
+| Logs | `%LOCALAPPDATA%\NSrenFW\logs` (`nsrenfw.log` and `llama-server.log`) |
+| llama.cpp Vulkan/CPU binaries | Bundled inside the EXE; extracted to a temp folder at launch and removed on exit |
 
 The EXE is a single file. The model stays outside it so the EXE remains small and can be
 updated without downloading 5 GB again.
