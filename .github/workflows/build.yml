@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-build.txt
+
+      - name: Fetch pinned llama.cpp binaries
+        shell: pwsh
+        run: ./scripts/fetch_llama.ps1
+
+      - name: Generate icon
+        run: python scripts/make_icon.py
+
+      - name: Build EXE
+        run: pyinstaller --noconfirm --clean NSrenFW.spec
+
+      - name: Write checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/NSrenFW.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  NSrenFW.exe" | Out-File -Encoding ascii dist/NSrenFW.exe.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NSrenFW-windows-x64
+          path: |
+            dist/NSrenFW.exe
+            dist/NSrenFW.exe.sha256
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/NSrenFW.exe
+            dist/NSrenFW.exe.sha256
